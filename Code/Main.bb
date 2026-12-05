@@ -2024,12 +2024,14 @@ Music(23) = "Ending"
 Music(24) = "Credits"
 Music(25) = "SaveMeFrom"
 Music(26) = "Paused"
-Music(27) = "Insanity"
+Music(27) = "InsanityStage1"
 Music(28) = "..\Music\Scared\173"
 Music(29) = "..\Music\Panic\173"
 Music(30) = "..\Music\Scared\939"
 Music(31) = "..\Music\Panic\939"
 Music(32) = "..\Music\Scared\106"
+Music(33) = "Dead"
+Music(34) = "InsanityStage2"
 
 Global MusicVolume# = GetOptionFloat("audio", "music volume")
 ;Global MusicCHN% = StreamSound_Strict("SFX\Music\"+Music(2)+".ogg", MusicVolume, CurrMusicStream)
@@ -3228,6 +3230,7 @@ Global FogTexture%, Fog%
 Global GasMaskTexture%, GasMaskOverlay%
 Global InfectTexture%, InfectOverlay%
 Global DarkTexture%, Dark%
+Global DeadTexture%, DeadOverlay%
 Global Collider%, Head%
 
 Global FogNVTexture%
@@ -3375,18 +3378,6 @@ While IsRunning
 			EndIf
 		Else
 			ShouldPlay = 11
-			If Rand(3000/FPSfactor) = 1 Then
-				PlaySound_Strict LoadTempSound("SFX\Intro\Commotion\Commotion" + (Rand(1,25)) +".ogg") 
-			EndIf
-			If Rand(1500/FPSfactor) = 1 Then
-				PlaySound_Strict LoadTempSound("SFX\Menu\Ambient\MenuAmb" + (Rand(1,15)) +".ogg") 
-			EndIf
-			If Rand(1500/FPSfactor) = 1 Then
-				PlaySound_Strict LoadTempSound("SFX\Menu\Radio\Comm" + (Rand(1,26)) +".ogg") 
-			EndIf
-			If Rand(750/FPSfactor) = 1 Then
-				PlaySound_Strict LoadTempSound("SFX\Ambient\Ambient" + (Rand(1,15)) + ".ogg")
-			EndIf
 		EndIf
 		UpdateMainMenu()
 	Else
@@ -3622,19 +3613,29 @@ While IsRunning
 			If (Not WearingNightVision) Then darkA = Max((1.0-SecondaryLightOn)*0.9, darkA)
 			
 			If KillTimer < 0 Then
+				ShowEntity(DeadOverlay)
+				If KillTimer > -20 Then ShowEntity(DeadOverlay) Else HideEntity(DeadOverlay)
 				InvOpen = False
-				Scared = False
-				ScareMusic = 0
+				Scared = True
+				ScareMusic = 33
+				ScareTimer = 1
 				SelectedItem = Null
 				SelectedScreen = Null
 				SelectedMonitor = Null
-				BlurTimer = Abs(KillTimer*5)
 				KillTimer=KillTimer-(FPSfactor*0.8)
 				If KillTimer < - 360 Then 
 					MenuOpen = True 
 					If SelectedEnding <> "" Then EndingTimer = Min(KillTimer,-0.1)
 				EndIf
-				darkA = Max(darkA, Min(Abs(KillTimer / 400.0), 1.0))
+				;darkA = Max(darkA, Min(Abs(KillTimer / 400.0), 1.0))
+				If KillTimer <= -20 Then BlinkTimer = -14
+				
+				If KillTimer <= -170
+					SetFont Font2
+					Color(255, 0, 0)
+					Text(GraphicWidth/2, GraphicHeight / 2 - 90 * MenuScale, I_Loc\Menu_Dead,True,True)
+				EndIf
+				
 				If DeathTime < 0 Then DeathTime = PlayTime
 			Else
 				DeathTime = -1
@@ -4310,7 +4311,7 @@ Function UpdateSanity()
 				PlaySound_Strict(InsaneLightSFX(Rand(0,2)))
 			EndIf
 			
-			If KillTimer => 0 and Sanity > (-750) Then 
+			If KillTimer >= 0 and Sanity > (-750) Then 
 				HeartBeatVolume = Min(Abs((Sanity+250)/2)/500.0,1.0)
 				HeartBeatRate = Max(70 + Abs((Sanity+250)/2)/6.0,HeartBeatRate)
 			EndIf
@@ -4381,6 +4382,8 @@ Function UpdateSanity()
 						PlaySound_Strict NeckSnapSFX(Rand(2))
 						Kill()
 					EndIf
+					
+					If Scared = False Then ShouldPlay = 34
 				EndIf
 				If Sanity = (-1000) Then GiveAchievement(AchvInsane)
 			EndIf
@@ -5665,11 +5668,10 @@ Function DrawGUI()
 		KeypadMSG = ""
 	EndIf
 	
-	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) Then
+	If KeyHit(1) And EndingTimer=0 And SelectedEnding="" And (Not Using294) And KillTimer >= 0 Then
 		If (MenuOpen Or InvOpen) And OptionsMenu <> 0 Then SaveOptionsINI()
 		If MenuOpen Then PlaySound_Strict LoadTempSound("SFX\Menu\PauseClose.ogg") Else PlaySound_Strict LoadTempSound("SFX\Menu\Pause.ogg")
 		MenuOpen = (Not MenuOpen)
-		If Not KillTimer <= -1 Then UpdatePausedMusic()
 		UpdateMenuState()
 		
 		AchievementsMenu = 0
@@ -7793,7 +7795,7 @@ Function DrawGUI()
 	
 	If PrevInvOpen And (Not InvOpen) Then MoveMouse viewport_center_x, viewport_center_y
 
-	DrawHUD()
+	If KillTimer >= -20 Then DrawHUD()
 	
 	CatchErrors("DrawGUI")
 End Function
@@ -8099,14 +8101,16 @@ Function DrawMenu()
 		x = GraphicWidth / 2 - width / 2
 		y = GraphicHeight / 2 - height / 2
 		
-		SetFont ConsoleFont
-		Text(GraphicWidth / 2, GraphicHeight-29.5, "Containment Breach: Inclemency - " + VersionNumber, True, False)
-	
-		Color 255,0,0
-		SetFont ConsoleFont
-		Text(GraphicWidth / 2, GraphicHeight-54.5, "IN DEVELOPMENT, CONTENT SUBJECT TO CHANGE", True, False)
+		If KillTimer >= 0 Then
+			DrawHUDIcon PauseMenuIMG, PauseMenuIMGmod, x, y
+			
+			SetFont ConsoleFont
+			Text(GraphicWidth / 2, GraphicHeight-29.5, "Containment Breach: Inclemency - " + VersionNumber, True, False)
 		
-		DrawHUDIcon PauseMenuIMG, PauseMenuIMGmod, x, y
+			Color 255,0,0
+			SetFont ConsoleFont
+			Text(GraphicWidth / 2, GraphicHeight-54.5, "IN DEVELOPMENT, CONTENT SUBJECT TO CHANGE", True, False)
+		EndIf
 		
 		Color(255, 255, 255)
 		
@@ -8135,8 +8139,10 @@ Function DrawMenu()
 			SetFont Font1
 		Else
 			SetFont Font2
-			Text(x, y-(122-45)*MenuScale, I_Loc\Menu_Dead,False,True)
+			Color(255, 0, 0)
+			Text(GraphicWidth/2, GraphicHeight / 2 - 90 * MenuScale, I_Loc\Menu_Dead,True,True)
 			SetFont Font1
+			Color(255, 255, 255)
 		End If		
 		
 		Local AchvXIMG% = (x + (22*MenuScale))
@@ -8144,12 +8150,11 @@ Function DrawMenu()
 		Local SeparationConst% = 76*scale
 		Local imgsize% = 64
 		
-		If AchievementsMenu <= 0 And OptionsMenu <= 0 And QuitMSG <= 0
+		If AchievementsMenu <= 0 And OptionsMenu <= 0 And QuitMSG <= 0 And KillTimer >= 0
 			SetFont Font1
 			Text x, y, I_Loc\Menu_Difficulty+" "+SelectedDifficulty\localName
 			Text x, y+20*MenuScale, I_Loc\Menu_Save+" "+CurrSave
 			Text x, y+40*MenuScale, GetSeedString()
-			If DeathTime >= 0 Then Text x, y+60*MenuScale, I_Loc\Menu_EndTime+" " + FormatDuration(DeathTime, SpeedRunMode)
 		ElseIf AchievementsMenu <= 0 And OptionsMenu > 0 And QuitMSG <= 0 And KillTimer >= 0
 			If DrawButton(x + 101 * MenuScale, y + 390 * MenuScale, 230 * MenuScale, 60 * MenuScale, I_Loc\Menu_Back) Then
 				AchievementsMenu = 0
@@ -8563,6 +8568,7 @@ Function DrawMenu()
 					;[End Block]
 			End Select
 		ElseIf AchievementsMenu <= 0 And OptionsMenu <= 0 And QuitMSG > 0 And KillTimer >= 0
+			
 			Local QuitButton% = 60 
 			If SelectedDifficulty\saveType = SAVEANYWHERE Then
 				Local RN$ = PlayerRoom\RoomTemplate\Name$
@@ -8606,9 +8612,11 @@ Function DrawMenu()
 				MouseHit1 = False
 			EndIf
 		Else
-			Local backPressed% = False			
-			If DrawButton(x+101*MenuScale, y + 344*MenuScale, 230*MenuScale, 60*MenuScale, I_Loc\Menu_Back) Then
-				backPressed = True
+			If KillTimer >= 0 And (AchievementsMenu>0 Or QuitMSG > 0) Then
+				Local backPressed% = False
+				If DrawButton(x+101*MenuScale, y + 344*MenuScale, 230*MenuScale, 60*MenuScale, I_Loc\Menu_Back) Then
+					backPressed = True
+				EndIf
 			EndIf
 			
 			If AchievementsMenu>0 Then
@@ -8728,9 +8736,26 @@ Function DrawMenu()
 				If DrawButton(x, y, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Options) Then OptionsMenu = 1 : OnSliderID = 66
 				y = y + 75*MenuScale
 			Else
+				SetFont Font1
+				Color 255, 255, 255
+				Text(50 * MenuScale, 50 * MenuScale, "SAVE:", False, True)
+				Text(50 * MenuScale, 70 * MenuScale, CurrSave, False, True)
+				Text(50 * MenuScale, 100 * MenuScale, "MAP SEED:", False, True)
+				Text(50 * MenuScale, 120 * MenuScale, GetSeedSimple(), False, True)
+				Text(50 * MenuScale, 150 * MenuScale, "DIFFICULTY:", False, True)
+				
+				Color(SelectedDifficulty\r,SelectedDifficulty\g,SelectedDifficulty\b)
+				Text(50 * MenuScale, 170 * MenuScale, SelectedDifficulty\localName, False, True)
+				
+				If DeathTime >= 0 Then
+					Color 255, 255, 255
+					Text(50 * MenuScale, 200*MenuScale, "TIME PLAYED:", False, True)
+					Text(50 * MenuScale, 220*Menuscale, FormatDuration(DeathTime, SpeedRunMode), False, True)
+				EndIf
+				
 				y = y+104*MenuScale
 				If GameSaved And (Not SelectedDifficulty\permaDeath) Then
-					If DrawButton(x, y, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Load) Then
+					If DrawButton(GraphicWidth/2 - 195, GraphicHeight / 2 + 60, 390*MenuScale, 60*MenuScale, I_Loc\Menu_Load) Then
 						DrawLoading(0)
 						
 						MenuOpen = False
@@ -8773,11 +8798,11 @@ Function DrawMenu()
 						UpdateMusic()
 					EndIf
 				Else
-					DrawButton(x, y, 390*MenuScale, 60*MenuScale, "")
+					DrawButton(GraphicWidth/2 - 195, GraphicHeight / 2 + 60*MenuScale, 390*MenuScale, 60*MenuScale, "")
 					Color 50,50,50
-					Text(x + 185*MenuScale, y + 30*MenuScale, I_Loc\Menu_Load, True, True)
+					Text(GraphicWidth/2, GraphicHeight / 2 + 90*MenuScale, I_Loc\Menu_Load, True, True)
 				EndIf
-				If DrawButton(x, y + 80*MenuScale, 390*MenuScale, 60*MenuScale, I_Loc\Menu_QuitMenu) Then
+				If DrawButton(GraphicWidth/2 - 195, GraphicHeight / 2 + 140*MenuScale, 390*MenuScale, 60*MenuScale, I_Loc\Menu_QuitMenu) Then
 					NullGame()
 					MenuOpen = False
 					MainMenuOpen = True
@@ -8798,7 +8823,7 @@ Function DrawMenu()
 			EndIf
 			
 			SetFont Font1
-			If KillTimer < 0 Then RowText(DeathMSG$, x, y + 80*MenuScale, 390*MenuScale, 600*MenuScale)
+			If KillTimer < 0 Then RowText(DeathMSG$, GraphicWidth / 2-350*MenuScale, GraphicHeight / 2 -50*MenuScale,700*MenuScale,300*MenuScale,True)
 		EndIf
 
 		If backPressed Then
@@ -8966,6 +8991,16 @@ Function LoadEntities()
 	MoveEntity(InfectOverlay, -PixelWidth, PixelHeight, 1.0)
 	;EntityAlpha (InfectOverlay, 255.0)
 	HideEntity(InfectOverlay)
+	
+	DeadTexture = LoadTexture_Strict("GFX\overlays\BloodOverlay.png", 1)
+	DeadOverlay = CreateSprite(ark_blur_cam)
+	ScaleSprite(DeadOverlay, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	EntityTexture(DeadOverlay, DeadTexture)
+	EntityBlend (DeadOverlay, 2)
+	EntityFX(InfectOverlay, 1)
+	EntityOrder DeadOverlay, -1003
+	MoveEntity(DeadOverlay, -PixelWidth, PixelHeight, 1.0)
+	HideEntity(DeadOverlay)
 	
 	NVTexture = LoadTexture_Strict("GFX\overlays\NightVisionOverlay.jpg", 1)
 	NVOverlay = CreateSprite(ark_blur_cam)

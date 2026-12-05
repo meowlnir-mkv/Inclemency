@@ -90,6 +90,19 @@ Function UpdateMainMenu()
 	
 	ShowPointer()
 	
+	If Rand(3000/FPSfactor) = 1 Then
+		PlaySound_Strict LoadTempSound("SFX\Intro\Commotion\Commotion" + (Rand(1,25)) +".ogg") 
+	EndIf
+	If Rand(1500/FPSfactor) = 1 Then
+		PlaySound_Strict LoadTempSound("SFX\Menu\Ambient\MenuAmb" + (Rand(1,15)) +".ogg") 
+	EndIf
+	If Rand(1500/FPSfactor) = 1 Then
+		PlaySound_Strict LoadTempSound("SFX\Menu\Radio\Comm" + (Rand(1,26)) +".ogg") 
+	EndIf
+	If Rand(750/FPSfactor) = 1 Then
+		PlaySound_Strict LoadTempSound("SFX\Ambient\Ambient" + (Rand(1,15)) + ".ogg")
+	EndIf
+	
 	If (MilliSecs() Mod MenuBlinkTimer(0)) >= Rand(MenuBlinkDuration(0)) Then
 		DrawImage(MenuBack, 0, 0)
 		DrawImage(Menu173, GraphicWidth - ImageWidth(Menu173), GraphicHeight - ImageHeight(Menu173))

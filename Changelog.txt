@@ -34,6 +34,7 @@ Visuals:
 - Added description text when hovering over items in the inventory
 - New HUD in the bottom right corner for held items
 - Complete overhaul of the loading screen with fullscreen renders and new UI
+- Death screen UI overhaul
 - Completely removed all custom lightmaps due to various issues
 - Remastered whitewall and officewall to have a higher resolution
 - Changed the textures for smoke and smoke2
