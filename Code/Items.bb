@@ -742,8 +742,10 @@ Function Update294()
 		EndIf
 		
 ;		If (MilliSecs() Mod 1000) < Rand(1200) Then 
+
+		If WearingGasMask Then tempcough = 1 Else tempcough = 0
 		
-		If Rand(50/FPSfactor) = 1 And (MilliSecs() Mod 4000) < 200 Then PlaySound_Strict(CoughSFX(Rand(0,2)))
+		If Rand(50/FPSfactor) = 1 And (MilliSecs() Mod 4000) < 200 Then PlaySound_Strict(CoughSFX(tempcough, Rand(0,5)))
 		
 		;Regurgitate when timer is below 10 seconds. (ew)
 		If VomitTimer < 10 And Rnd(0, 500 * VomitTimer / FPSfactor) < 2 Then

@@ -79,7 +79,7 @@ Function RemoveParticle(p.Particles)
 End Function
 
 Global InSmoke%
-Global HissSFX% = LoadSound_Strict("SFX\General\Hiss.ogg")
+Global HissSFX% = LoadSound_Strict("SFX\General\Environment\Hiss.ogg")
 Global SmokeDelay# = 0.0
 
 Type Emitters
@@ -146,9 +146,9 @@ Function UpdateEmitters()
 		If KillTimer => 0 Then 
 			If Rand(150/FPSfactor) = 1 Then
 				If CoughCHN = 0 Then
-					CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+					CoughCHN = PlaySound_Strict(CoughSFX(0, Rand(0, 5)))
 				Else
-					If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+					If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(0, Rand(0, 5)))
 				End If
 			EndIf
 		EndIf
@@ -261,9 +261,9 @@ Function UpdateDevilEmitters()
 		If KillTimer => 0 Then 
 			If Rand(150/FPSfactor) = 1 Then
 				If CoughCHN = 0 Then
-					CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+					CoughCHN = PlaySound_Strict(CoughSFX(0, Rand(0, 5)))
 				Else
-					If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+					If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(0, Rand(0, 5)))
 				End If
 			EndIf
 		EndIf

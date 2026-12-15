@@ -108,14 +108,6 @@ Global SaveSFX[3]
 Global ScreenSaveSFX[3]
 Global MenuQuitSFX% = LoadSound_Strict("SFX\Menu\QuitToMenu.ogg")
 
-Dim ScreamSFX%(20)
-
-Dim DamagedSFX%(20)
-
-Dim ScreamGasSFX%(20)
-
-Dim DamagedGasSFX%(20)
-
 For i = 0 To 3
 	ClickSFX[i] = LoadSound_Strict("SFX\Menu\Click"+i+".ogg")
 Next
@@ -1625,7 +1617,7 @@ Function UpdateConsole()
 					;[End Block]
 				Case "kill","suicide"
 					;[Block]
-					Kill()
+					Kill(True)
 					DeathMSG = I_Loc\DeathMessage_Suicide[Rand(4)]
 					;[End Block]
 				Case "playmusic"
@@ -2023,7 +2015,7 @@ Music(22) = "914"
 Music(23) = "Ending"
 Music(24) = "Credits"
 Music(25) = "SaveMeFrom"
-Music(26) = "Paused"
+Music(26) = "Loading"
 Music(27) = "InsanityStage1"
 Music(28) = "..\Music\Scared\173"
 Music(29) = "..\Music\Panic\173"
@@ -2145,8 +2137,6 @@ Global HeartBeatSFX
 Global VomitSFX%
 
 Dim BreathSFX(2,15)
-Global BreathCHN%
-
 
 Dim NeckSnapSFX(3)
 
@@ -2154,8 +2144,13 @@ Dim DamageSFX%(9)
 
 Dim MTFSFX%(8)
 
-Dim CoughSFX%(3)
+Dim CoughSFX%(1,5)
 Global CoughCHN%, VomitCHN%
+
+Dim DeathSFX(9)
+Dim FearSFX(1,4)
+Dim PainSFX(1,5)
+Global PlayerSoundCHN%
 
 Global MachineSFX% 
 Global ApacheSFX
@@ -3613,12 +3608,14 @@ While IsRunning
 			If (Not WearingNightVision) Then darkA = Max((1.0-SecondaryLightOn)*0.9, darkA)
 			
 			If KillTimer < 0 Then
-				ShowEntity(DeadOverlay)
-				If KillTimer > -20 Then ShowEntity(DeadOverlay) Else HideEntity(DeadOverlay)
+				ShowEntity(DeadOverlay)				
+				If PlayerSoundCHN <> 0 Then
+					If ChannelPlaying(PlayerSoundCHN) Then StopChannel(PlayerSoundCHN)
+				EndIf
+				If CoughCHN <> 0 Then
+					If ChannelPlaying(CoughCHN) Then StopChannel(CoughCHN)
+				EndIf
 				InvOpen = False
-				Scared = True
-				ScareMusic = 33
-				ScareTimer = 1
 				SelectedItem = Null
 				SelectedScreen = Null
 				SelectedMonitor = Null
@@ -3628,7 +3625,14 @@ While IsRunning
 					If SelectedEnding <> "" Then EndingTimer = Min(KillTimer,-0.1)
 				EndIf
 				;darkA = Max(darkA, Min(Abs(KillTimer / 400.0), 1.0))
-				If KillTimer <= -20 Then BlinkTimer = -14
+				If KillTimer <= -20 Then
+					HideEntity(DeadOverlay)
+					BlinkTimer = -14
+					
+					Scared = True
+					ScareMusic = 33
+					ScareTimer = 1
+				EndIf
 				
 				If KillTimer <= -170
 					SetFont Font2
@@ -4170,17 +4174,13 @@ Function QuickLoadEvents()
 	
 End Function
 
-Function Kill(Scream% = False)
+Function Kill(sound% = False)
 	If GodMode Then Return
-	
-	If BreathCHN <> 0 Then
-		If ChannelPlaying(BreathCHN) Then StopChannel(BreathCHN)
-	EndIf
 	
 	If KillTimer >= 0 Then
 		KillAnim = Rand(0,1)
 		PlaySound_Strict(DamageSFX(0))
-		If Scream% = True Then Scream()
+		If sound% = True Then PlaySound_Strict DeathSFX(Rand(0,8))
 		PlaySound_Strict LoadTempSound("SFX\Player\Death.ogg")
 		If WearingHazmat Then PlaySound_Strict LoadTempSound("SFX\Player\HazmatDeath.ogg")
 		If SelectedDifficulty\permaDeath Then
@@ -4215,6 +4215,8 @@ Function SightScare(shouldsound% = True, affectsanity% = True)
 	CurrCameraZoom = 20.0
 	
 	If shouldsound% Then
+		ChannelVolume PlayerSoundCHN, SFXVolume
+		PlayerSoundCHN = PlaySound_Strict(FearSFX(0,Rand(0,4)))
 		Select Rand(5)
 			Case 1
 				PlaySound_Strict(HorrorSFX(0))
@@ -4243,11 +4245,14 @@ Function Jumpscare(affectsanity% = True)
 				jumpmult# = 1.2
 		End Select
 		
-		Sanity = Max((Sanity-(Rand(125,250)*Abs(Sanity)/500)) * jumpmult#, -1000)
+		Sanity = Max((Sanity-(Rand(100,200)*Abs(Sanity)/500)) * jumpmult#, -1000)
 	EndIf
 	
 	CurrCameraZoom = 40.0
 	CameraShake = 5
+	
+	ChannelVolume PlayerSoundCHN, SFXVolume
+	PlayerSoundCHN = PlaySound_Strict(FearSFX(1,Rand(0,4)))
 	
 	Select Rand(3)
 		Case 1
@@ -4260,19 +4265,13 @@ Function Jumpscare(affectsanity% = True)
 End Function
 
 Function Grunt()
-	If (WearingGasMask>0 Or WearingHazmat Or Wearing1499) Then
-		PlaySound_Strict(DamagedGasSFX(Rand(0,17)))
-	Else
-		PlaySound_Strict(DamagedSFX(Rand(0,17)))
-	EndIf
+	ChannelVolume PlayerSoundCHN, SFXVolume
+	PlayerSoundCHN = PlaySound_Strict(PainSFX(0,Rand(0,5)))
 End Function
 
 Function Scream()
-	If (WearingGasMask>0 Or WearingHazmat Or Wearing1499) Then
-		PlaySound_Strict(ScreamGasSFX(Rand(0,17)))
-	Else
-		PlaySound_Strict(ScreamSFX(Rand(0,17)))
-	EndIf
+	ChannelVolume PlayerSoundCHN, SFXVolume
+	PlayerSoundCHN = PlaySound_Strict(PainSFX(1,Rand(0,5)))
 End Function
 
 Function UpdateSanity()
@@ -4281,18 +4280,17 @@ Function UpdateSanity()
 	
 	If Active5131 = True Then DrainSanity = True
 	
-	If DrainSanity = True Or Injuries > 1 Then
-		tempsan% = False
+	If DrainSanity = True Then
+		RestoreSanity = False
 	Else
-		tempsan% = True
+		RestoreSanity = True
 	EndIf
-	RestoreSanity = tempsan%
 	
 	If DrainSanity Then Sanity = Max(Sanity - FPSfactor / SanityDrainRate#, -1000)
-	If Injuries > 1.0 Then
-		DrainSanity = True
-		SanityDrainRate# = 32 * (Abs(Sanity)/1000)
-	EndIf
+	;If Injuries > 1.0 Then
+	;	DrainSanity = True
+	;	SanityDrainRate# = FPSfactor*(32 * (Abs(Sanity)/1000))
+	;EndIf
 	
 	If Sanity < 0 Then
 		If RestoreSanity and Scared = True Then
@@ -4429,8 +4427,8 @@ Function DrawEnding()
 	
 	If EndingTimer<-200 Then
 		
-		If BreathCHN <> 0 Then
-			If ChannelPlaying(BreathCHN) Then StopChannel BreathCHN : Stamina = 100
+		If PlayerSoundCHN <> 0 Then
+			If ChannelPlaying(PlayerSoundCHN) Then StopChannel PlayerSoundCHN : Stamina = 100
 		EndIf
 		
 		;If EndingTimer <-400 Then 
@@ -4805,19 +4803,19 @@ Function MovePlayer()
 		If Stamina <= -10 Then
 			temp = 0
 			If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
-			If ChannelPlaying(BreathCHN)=False Then BreathCHN = PlaySound_Strict(BreathSFX((temp), Rand(0,5)))
+			If ChannelPlaying(PlayerSoundCHN)=False Then PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(0,5)))
 		ElseIf Stamina <= 100
-			If BreathCHN=0 Then
+			If PlayerSoundCHN=0 Then
 				temp = 0
 				If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
-				BreathCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
-				If Sanity < (-500) Then ChannelVolume BreathCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume BreathCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
+				PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
+				If Sanity < (-500) Then ChannelVolume PlayerSoundCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume PlayerSoundCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
 			Else
-				If ChannelPlaying(BreathCHN)=False Then
+				If ChannelPlaying(PlayerSoundCHN)=False Then
 					temp = 0
 					If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
-					BreathCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
-					If Sanity < (-500) Then ChannelVolume BreathCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume BreathCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
+					PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
+					If Sanity < (-500) Then ChannelVolume PlayerSoundCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume PlayerSoundCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
 				EndIf
 			EndIf
 		EndIf
@@ -4935,7 +4933,7 @@ Function MovePlayer()
 	EndIf
 	
 	If KeyHit(KEY_CROUCH) And Playable Then
-		If (Not Noclip) Then crouchchn% = PlaySound_Strict(CrouchSFX(Rand(0, 2)))
+		If (Not Noclip) Then crouchchn% = PlaySound_Strict(CrouchSFX(Rand(0, 3)))
 		Crouch = (Not Crouch)
 	EndIf
 	
@@ -5301,6 +5299,8 @@ Function MouseLook()
 		EntityTexture(Fog, FogTexture)
 	EndIf
 	
+	If WearingGasMask Then tempcough = 1 Else tempcough = 0
+	
 	For i = 0 To 5
 		If SCP1025state[i]>0 Then
 			Select i
@@ -5308,9 +5308,9 @@ Function MouseLook()
 					If FPSfactor>0 Then 
 						If Rand(1000/FPSfactor)=1 Then
 							If CoughCHN = 0 Then
-								CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							Else
-								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							End If
 						EndIf
 					EndIf
@@ -5324,9 +5324,9 @@ Function MouseLook()
 					If FPSfactor>0 Then 
 						If Rand(800/FPSfactor)=1 Then
 							If CoughCHN = 0 Then
-								CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							Else
-								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							End If
 						EndIf
 					EndIf
@@ -5346,9 +5346,9 @@ Function MouseLook()
 					If Stamina < 35 Then
 						If Rand(Int(140+Stamina*8)/FPSfactor)=1 Then
 							If CoughCHN = 0 Then
-								CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							Else
-								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)))
+								If Not ChannelPlaying(CoughCHN) Then CoughCHN = PlaySound_Strict(CoughSFX(tempcough, Rand(0, 5)))
 							End If
 						EndIf
 						CurrSpeed = CurveValue(0, CurrSpeed, 10+Stamina*15)
@@ -8965,58 +8965,58 @@ Function LoadEntities()
 	FogTexture = LoadTexture_Strict("GFX\overlays\fog.jpg", 1)
 	
 	Fog = CreateSprite(ark_blur_cam)
-	ScaleSprite(Fog, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(Fog, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(Fog, FogTexture)
 	EntityBlend (Fog, 2)
 	EntityOrder Fog, -1000
-	MoveEntity(Fog, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(Fog, 0.0, 0.0, 1.0)
 	
 	GasMaskTexture = LoadTexture_Strict("GFX\overlays\GasmaskOverlay.jpg", 1)
 	GasMaskOverlay = CreateSprite(ark_blur_cam)
-	ScaleSprite(GasMaskOverlay, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(GasMaskOverlay, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(GasMaskOverlay, GasMaskTexture)
 	EntityBlend (GasMaskOverlay, 2)
 	EntityFX(GasMaskOverlay, 1)
 	EntityOrder GasMaskOverlay, -1003
-	MoveEntity(GasMaskOverlay, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(GasMaskOverlay, 0.0, 0.0, 1.0)
 	HideEntity(GasMaskOverlay)
 	
 	InfectTexture = LoadTexture_Strict("GFX\overlays\InfectOverlay.jpg", 1)
 	InfectOverlay = CreateSprite(ark_blur_cam)
-	ScaleSprite(InfectOverlay, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(InfectOverlay, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(InfectOverlay, InfectTexture)
 	EntityBlend (InfectOverlay, 3)
 	EntityFX(InfectOverlay, 1)
 	EntityOrder InfectOverlay, -1003
-	MoveEntity(InfectOverlay, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(InfectOverlay, 0.0, 0.0, 1.0)
 	;EntityAlpha (InfectOverlay, 255.0)
 	HideEntity(InfectOverlay)
 	
 	DeadTexture = LoadTexture_Strict("GFX\overlays\BloodOverlay.png", 1)
 	DeadOverlay = CreateSprite(ark_blur_cam)
-	ScaleSprite(DeadOverlay, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(DeadOverlay, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(DeadOverlay, DeadTexture)
 	EntityBlend (DeadOverlay, 2)
 	EntityFX(InfectOverlay, 1)
 	EntityOrder DeadOverlay, -1003
-	MoveEntity(DeadOverlay, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(DeadOverlay, 0.0, 0.0, 1.0)
 	HideEntity(DeadOverlay)
 	
 	NVTexture = LoadTexture_Strict("GFX\overlays\NightVisionOverlay.jpg", 1)
 	NVOverlay = CreateSprite(ark_blur_cam)
-	ScaleSprite(NVOverlay, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(NVOverlay, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(NVOverlay, NVTexture)
 	EntityBlend (NVOverlay, 2)
 	EntityFX(NVOverlay, 1)
 	EntityOrder NVOverlay, -1003
-	MoveEntity(NVOverlay, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(NVOverlay, 0.0, 0.0, 1.0)
 	HideEntity(NVOverlay)
 	NVBlink = CreateSprite(ark_blur_cam)
-	ScaleSprite(NVBlink, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(NVBlink, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityColor(NVBlink,0,0,0)
 	EntityFX(NVBlink, 1)
 	EntityOrder NVBlink, -1005
-	MoveEntity(NVBlink, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(NVBlink, 0.0, 0.0, 1.0)
 	HideEntity(NVBlink)
 	
 	FogNVTexture = LoadTexture_Strict("GFX\overlays\fogNV.jpg", 1)
@@ -9031,11 +9031,11 @@ Function LoadEntities()
 	SetBuffer BackBuffer()
 	
 	Dark = CreateSprite(ark_blur_cam)
-	ScaleSprite(Dark, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(Dark, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(Dark, DarkTexture)
 	EntityBlend (Dark, 1)
 	EntityOrder Dark, -1002
-	MoveEntity(Dark, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(Dark, 0.0, 0.0, 1.0)
 	EntityAlpha Dark, 0.0
 	
 	LightTexture = CreateTexture(1, 1, 1 + 2+256)
@@ -9048,11 +9048,11 @@ Function LoadEntities()
 	TeslaTexture = LoadTexture_Strict("GFX\map\tesla.jpg", 1+2)
 	
 	Light = CreateSprite(ark_blur_cam)
-	ScaleSprite(Light, 1.0, Max(Float(GraphicHeight) / Float(GraphicWidth), 0.8))
+	ScaleSprite(Light, 1.001, 0.001 + (Float(GraphicHeight) / Float(GraphicWidth)))
 	EntityTexture(Light, LightTexture)
 	EntityBlend (Light, 1)
 	EntityOrder Light, -1002
-	MoveEntity(Light, -PixelWidth, PixelHeight, 1.0)
+	MoveEntity(Light, 0.0, 0.0, 1.0)
 	HideEntity Light
 	
 	Collider = CreatePivot()
@@ -10164,7 +10164,7 @@ End Function
 
 Function UpdatePausedMusic()
 	If IsPauseMenuOpen() Then
-		If PausedCHN = 0 Then PausedCHN = StreamSound_Strict("SFX\Music\"+Music(26)+".ogg",MusicVolume)
+		If PausedCHN = 0 Then PausedCHN = StreamSound_Strict("SFX\Music\Paused.ogg",MusicVolume)
 	Else
 		If PausedCHN <> 0 Then StopStream_Strict(PausedCHN)
 		PausedCHN = 0
@@ -10225,8 +10225,8 @@ Function PauseSounds()
 		PauseChannelWithSubtitles(AmbientSFXCHN)
 	EndIf
 	
-	If BreathCHN <> 0 Then
-		PauseChannelWithSubtitles(BreathCHN)
+	If PlayerSoundCHN <> 0 Then
+		PauseChannelWithSubtitles(PlayerSoundCHN)
 	EndIf
 	
 	If CoughCHN <> 0 Then
@@ -10297,8 +10297,8 @@ Function ResumeSounds()
 		ResumeChannelWithSubtitles(AmbientSFXCHN)
 	EndIf	
 	
-	If BreathCHN <> 0 Then
-		ResumeChannelWithSubtitles(BreathCHN)
+	If PlayerSoundCHN <> 0 Then
+		ResumeChannelWithSubtitles(PlayerSoundCHN)
 	EndIf
 	
 	If CoughCHN <> 0 Then
@@ -10373,8 +10373,8 @@ Function KillSounds()
 	If AmbientSFXCHN <> 0 Then
 		StopChannel(AmbientSFXCHN) : AmbientSFXCHN = 0
 	EndIf
-	If BreathCHN <> 0 Then
-		StopChannel(BreathCHN) : BreathCHN = 0
+	If PlayerSoundCHN <> 0 Then
+		StopChannel(PlayerSoundCHN) : PlayerSoundCHN = 0
 	EndIf
 	If CoughCHN <> 0 Then
 		StopChannel(CoughCHN) : CoughCHN = 0

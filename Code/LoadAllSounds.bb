@@ -171,22 +171,6 @@ HorrorSFX(15) = LoadSound_Strict("SFX\Horror\StopHiding.ogg")
 ;	HorrorSFX(i) = LoadSound_Strict("SFX\Horror\Horror" + i + ".ogg")
 ;Next
 
-For i = 0 to 17
-	ScreamSFX(i) = LoadSound_Strict("SFX\Player\Damage\Scream" + (i + 1) + ".ogg")
-Next
-
-For i = 0 to 17
-	DamagedSFX(i) = LoadSound_Strict("SFX\Player\Damage\Damaged" + (i + 1) + ".ogg")
-Next
-
-For i = 0 to 17
-	ScreamGasSFX(i) = LoadSound_Strict("SFX\Player\Damage\GasMask\ScreamGas" + (i + 1) + ".ogg")
-Next
-
-For i = 0 to 17
-	DamagedGasSFX(i) = LoadSound_Strict("SFX\Player\Damage\GasMask\DamagedGas" + (i + 1) + ".ogg")
-Next
-
 ;DrawLoading(25, True)
 
 ;Dim IntroSFX%(20)
@@ -219,8 +203,8 @@ AlarmSFX(4) = LoadSound_Strict("SFX\General\Environment\Alarm\Alarm5.ogg")
 ;Dim BreathSFX(2,5)
  ;BreathCHN%
 For i = 0 To 14
-	BreathSFX(0,i)=LoadSound_Strict("SFX\Player\Breathing\breath"+i+".ogg")
-	BreathSFX(1,i)=LoadSound_Strict("SFX\Player\Breathing\GasMask\breath"+i+"gas.ogg")
+	BreathSFX(0,i)=LoadSound_Strict("SFX\Player\Breath\Breath"+i+".ogg")
+	BreathSFX(1,i)=LoadSound_Strict("SFX\Player\Breath\Breath"+i+"Gas.ogg")
 Next
 
 
@@ -239,8 +223,9 @@ Next
 ;Dim CoughSFX%(3)
 	;CoughCHN% 
 	;VomitCHN%
-For i = 0 To 2
-	CoughSFX(i) = LoadSound_Strict("SFX\Player\Cough" + (i + 1) + ".ogg")
+For i = 0 To 5
+	CoughSFX(0, i) = LoadSound_Strict("SFX\Player\Cough\Cough" + (i + 1) + ".ogg")
+	CoughSFX(1, i) = LoadSound_Strict("SFX\Player\Cough\Cough" + (i + 1) + "Gas.ogg")
 Next
 
  MachineSFX% = LoadSound_Strict("SFX\SCP\914\Refining.ogg")
@@ -277,8 +262,8 @@ For i = 0 To 2
 	Step2SFX(i+3) = LoadSound_Strict("SFX\Player\Footsteps\StepForest" + (i + 1) + ".ogg")
 Next 
 
-For i = 0 To 2
-	CrouchSFX(i) = LoadSound_Strict("SFX\Player\Foley\Crouch\Foley" + (i + 1) + ".ogg")
+For i = 0 To 3
+	CrouchSFX(i) = LoadSound_Strict("SFX\Player\Foley\Crouch" + (i + 1) + ".ogg")
 Next
 
 For i = 0 To 8
@@ -300,6 +285,20 @@ Next
 
 For i = 0 To 2
 	InsaneLightSFX(i) = LoadSound_Strict("SFX\Player\Insanity\InsaneLight"+(i+1)+".ogg")
+Next
+
+For i = 0 To 8
+	DeathSFX(i) = LoadSound_Strict("SFX\Player\Death\Death"+(i+1)+".ogg")
+Next
+
+For i = 0 To 4
+	FearSFX(0, i) = LoadSound_Strict("SFX\Player\Fear\FearSmall"+(i+1)+".ogg")
+	FearSFX(1, i) = LoadSound_Strict("SFX\Player\Fear\FearBig"+(i+1)+".ogg")
+Next
+
+For i = 0 to 5
+	PainSFX(0, i) = LoadSound_Strict("SFX\Player\Pain\PainSmall"+(i+1)+".ogg")
+	PainSFX(1, i) = LoadSound_Strict("SFX\Player\Pain\PainBig"+(i+1)+".ogg")
 Next
 
 End Function

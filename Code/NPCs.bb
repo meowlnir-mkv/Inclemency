@@ -732,12 +732,12 @@ Function UpdateNPCs()
 									EndIf
 								EndIf
 								
-								If dist <= 5 and temp Then
+								If dist < 5 and temp Then
 									RestoreSanity = False
-									Sanity = Max(Sanity - ((5-Dist)/300)/FPSfactor, -1000)
-								ElseIf dist <= 5 Then
+									Sanity = Max(Sanity - FPSfactor*((5-Dist)/600), -1000)
+								ElseIf dist < 5 Then
 									RestoreSanity = False
-									Sanity = Max(Sanity - ((5-Dist)/600)/FPSfactor, -1000)
+									Sanity = Max(Sanity - FPSfactor*((5-Dist)/1200), -1000)
 								EndIf
 								
 								Local SoundVol# = Max(Min((Distance(EntityX(n\Collider), EntityZ(n\Collider), n\PrevX, n\PrevZ) * 2.5), 1.0), 0.0)
@@ -1743,7 +1743,7 @@ Function UpdateNPCs()
 									
 									If dist <= (HideDistance*2) Then
 										RestoreSanity = False
-										Sanity = Max(Sanity - (((HideDistance*2)-Dist)/1000)/FPSfactor, -1000)
+										Sanity = Max(Sanity - FPSfactor*(((HideDistance*2)-Dist)/2000), -1000)
 									EndIf
 									
 									If dist < 0.6 And (MoveX <> 0 Or MoveZ <> 0) Then
@@ -3779,7 +3779,7 @@ Function UpdateNPCs()
 									If temp Then
 										If Distance(n\EnemyX, n\EnemyZ, EntityX(n\Collider), EntityZ(n\Collider))<1.5 Then
 											PlaySound_Strict n\Sound2
-											If Injuries<=4.0 Then Grunt()
+											If Injuries<=4.0 Then Scream()
 											Injuries = Injuries + Rnd(1.5, 2.5)-WearingVest*0.5
 											BlurTimer = 500		
 										Else

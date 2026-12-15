@@ -2032,7 +2032,7 @@ Function UpdateEvents()
 							
 							If e\EventState > 65*70 Then
 								If Rand(800/FPSfactor)=1 Then	
-									SightScare(True, True)
+									SightScare()
 									Curr106\State = -0.1
 									Curr106\Idle = False
 									e\EventState = 601
@@ -2480,7 +2480,7 @@ Function UpdateEvents()
 							If Rand(750/FPSfactor)=1 And e\EventState2 > 12 Then
 								BlinkTimer = -10
 								e\EventState2 = e\EventState2-1
-								SightScare(True, True)
+								SightScare()
 							EndIf
 							
 							If e\EventState2 = 12 Then
@@ -5018,8 +5018,8 @@ Function UpdateEvents()
 								BlurVolume = Max((2.0-dist)*(e\EventState3/800.0)*(Sin(Float(MilliSecs()) / 20.0 + 1.0)),BlurVolume)
 								CurrCameraZoom = Max(CurrCameraZoom, (Sin(Float(MilliSecs()) / 20.0)+1.0)*8.0*Max((3.0-dist),0.0))
 								
-								If BreathCHN <> 0 Then
-									If ChannelPlaying(BreathCHN) Then StopChannel(BreathCHN)
+								If PlayerSoundCHN <> 0 Then
+									If ChannelPlaying(PlayerSoundCHN) Then StopChannel(PlayerSoundCHN)
 								EndIf
 								
 								If dist < 0.6 Then
@@ -7132,7 +7132,6 @@ Function UpdateEvents()
 								ChangeNPCTextureID(e\room\NPC[0],5)
 								e\room\NPC[0]\State=6
 								
-								SightScare(True, True)
 								PlaySound2(DecaySFX(2), Camera, e\room\NPC[0]\Collider, 15.0)
 							EndIf
 							
@@ -7150,8 +7149,9 @@ Function UpdateEvents()
 							Else
 								e\EventState=e\EventState+FPSfactor
 								AnimateNPC(e\room\NPC[0], 11, 19, 0.25, False)
-								If e\Sound=0 Then 
+								If e\Sound=0 Then
 									;e\Sound = LoadSound("SFX\General\BodyFall.ogg")
+									SightScare() ; This is also here so it only happens once, ears fuckin bled when it was outside of this
 									LoadEventSound(e,"SFX\General\Event\BodyFall.ogg")
 									PlaySound_Strict e\Sound
 									
@@ -9556,7 +9556,7 @@ Function UpdateEndings()
 									PositionEntity (Curr106\obj, EntityX(e\room\Objects[3],True),EntityY(Collider)-50.0,EntityZ(e\room\Objects[3],True),True)
 									Local de.Decals = CreateDecal(0, EntityX(e\room\Objects[3],True),EntityY(e\room\Objects[3],True)+0.01,EntityZ(e\room\Objects[3],True), 90, Rand(360), 0)
 									de\Size = 0.05 : de\SizeChange = 0.001 : EntityAlpha(de\obj, 0.8) : UpdateDecals() 
-									SightScare(True, True)
+									SightScare()
 									PlaySound_Strict DecaySFX(0)
 								ElseIf Curr106\State < 0
 									HideEntity Curr106\obj2

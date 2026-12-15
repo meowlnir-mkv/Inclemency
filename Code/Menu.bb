@@ -1793,9 +1793,9 @@ Function DrawLoading(percent%, shortloading=False, togame=True)
 			Text(50 * MenuScale, GraphicHeight - 50 * MenuScale, I_Loc\Loading_Random[RandomTipIndex], False, True)
 		EndIf
 		
-		If percent = 100 Then 
-			If firstloop And SelectedLoadingScreen\title <> "CWM" And togame Then PlaySound_Strict LoadTempSound(("SFX\Menu\FinishLoading.ogg"))
+		If percent = 100 Then
 			If togame = True Then
+				If firstloop And SelectedLoadingScreen\title <> "CWM" Then PlaySound_Strict LoadTempSound(("SFX\Menu\FinishLoading.ogg"))
 				Color 0,0,0
 				RightAlignText(GraphicWidth - 49 * MenuScale, GraphicHeight - 88 * MenuScale, I_Loc\Menu_Pressany, True)
 				Color 255,255,255
