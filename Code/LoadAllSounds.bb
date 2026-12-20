@@ -266,9 +266,8 @@ For i = 0 To 3
 	CrouchSFX(i) = LoadSound_Strict("SFX\Player\Foley\Crouch" + (i + 1) + ".ogg")
 Next
 
-For i = 0 To 8
-	FoleySFX(0, i) = LoadSound_Strict("SFX\Player\Foley\Footstep\Foley" + (i + 1) + ".ogg")
-	FoleySFX(1, i) = LoadSound_Strict("SFX\Player\Foley\Footstep\RunFoley" + (i + 1) + ".ogg")
+For i = 0 To 9
+	FoleySFX(i) = LoadSound_Strict("SFX\Player\Foley\Footstep\Foley" + (i + 1) + ".ogg")
 Next
 
 For i = 0 To 19

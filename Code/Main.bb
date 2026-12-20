@@ -2158,7 +2158,7 @@ Global CurrStepSFX
 Dim StepSFX%(8, 2, 12) ;(material, walk/run, id)
 
 Dim CrouchSFX(3)
-Dim FoleySFX(2, 9)
+Dim FoleySFX(10)
 Dim GearSFX(20)
 Dim ScrapeSFX(8, 5)
 
@@ -4892,13 +4892,12 @@ Function MovePlayer()
 					If Sprint = 1.0 Then
 						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(temp, 0, Rand(0, 11)))
-						foleychn% = PlaySound_Strict(FoleySFX(0, Rand(0, 8)))
 						If Rand(1,5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(temp, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					Else
 						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(temp, 1, Rand(0, 11)))
-						foleychn% = PlaySound_Strict(FoleySFX(1, Rand(0, 8)))
+						foleychn% = PlaySound_Strict(FoleySFX(Rand(0, 9)))
 						If Rand(5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(temp, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					End If
@@ -4910,13 +4909,12 @@ Function MovePlayer()
 					If Sprint = 1.0 Then
 						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(0, 0, Rand(0, 11)))
-						foleychn% = PlaySound_Strict(FoleySFX(0, Rand(0, 8)))
 						If Rand(5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(0, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					Else
 						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(0, 1, Rand(0, 11)))
-						foleychn% = PlaySound_Strict(FoleySFX(1, Rand(0, 8)))
+						foleychn% = PlaySound_Strict(FoleySFX(Rand(0, 9)))
 						If Rand(1,5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(0, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					End If
