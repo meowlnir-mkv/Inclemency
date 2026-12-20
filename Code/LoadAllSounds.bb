@@ -202,7 +202,7 @@ AlarmSFX(4) = LoadSound_Strict("SFX\General\Environment\Alarm\Alarm5.ogg")
 
 ;Dim BreathSFX(2,5)
  ;BreathCHN%
-For i = 0 To 14
+For i = 0 To 25
 	BreathSFX(0,i)=LoadSound_Strict("SFX\Player\Breath\Breath"+i+".ogg")
 	BreathSFX(1,i)=LoadSound_Strict("SFX\Player\Breath\Breath"+i+"Gas.ogg")
 Next

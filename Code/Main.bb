@@ -2136,7 +2136,7 @@ Global HeartBeatSFX
 
 Global VomitSFX%
 
-Dim BreathSFX(2,15)
+Dim BreathSFX(2,26)
 
 Dim NeckSnapSFX(3)
 
@@ -4324,13 +4324,13 @@ Function UpdateSanity()
 				AmbChance = 375
 				PlayerZone = 6
 				
-				If Sanity > (-750) And Rand(2500)=1 and KillTimer >= 0 Then
+				If Sanity > (-750) And Rand(5000)=1 and KillTimer >= 0 Then
 					Msg = I_Loc\Insanity_Random[Rand(1,15)]
 					MsgTimer = 70*4
 				EndIf
 				
 				If Faked106% <> True Then
-					If Rand(10000)=1 And (Not PlayerRoom\RoomTemplate\DisableDecals) Then
+					If Rand(20000)=1 And (Not PlayerRoom\RoomTemplate\DisableDecals) Then
 						FakeOutAchv(Achv106)
 						de.Decals = CreateDecal(0, EntityX(Collider), 0.01, EntityZ(Collider), 90, Rand(360), 0)
 						de\Size = 0.05 : de\SizeChange = 0.001 : EntityAlpha(de\obj, 0.8) : UpdateDecals
@@ -4356,18 +4356,18 @@ Function UpdateSanity()
 					If Rand(10000)=1 Then SightScare(True,False)
 					If Rand(5000000)=1 Then Jumpscare(False)
 					
-					If Rand(5000)=1 and KillTimer >= 0 Then
+					If Rand(10000)=1 and KillTimer >= 0 Then
 						Msg = I_Loc\Insanity_Extreme[Rand(1,15)]
 						MsgTimer = 70*4
 					EndIf
 						
-					If Rand(15000/Max((Abs(Sanity) - 100)/900, 1))=1 and KillTimer >= 0 Then
+					If Rand(30000/Max((Abs(Sanity) - 100)/900, 1))=1 and KillTimer >= 0 Then
 						Msg = I_Loc\Insanity_SelfHarm[Rand(1,10)]
 						MsgTimer = 70*6
 						DeathMSG = I_Loc\DeathMessage_SelfHarm
 						Injuries = Injuries + selfharm
 						PlaySound_Strict LoadTempSound("SFX\General\Damage\Slash" + Rand(2) + ".ogg")
-						Grunt()
+						Scream()
 						CurrCameraZoom = 40.0
 						CameraShake = 5
 						BlurTimer# = BlurTimer + selfharm*5
@@ -4805,16 +4805,18 @@ Function MovePlayer()
 			If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
 			If ChannelPlaying(PlayerSoundCHN)=False Then PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(0,5)))
 		ElseIf Stamina <= 100
+			Local tempbreath
+			If KeyDown(KEY_SPRINT) Then tempbreath = Rand(6,14) Else tempbreath = Rand(15,25)
 			If PlayerSoundCHN=0 Then
 				temp = 0
 				If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
-				PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
+				PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), tempbreath))
 				If Sanity < (-500) Then ChannelVolume PlayerSoundCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume PlayerSoundCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
 			Else
 				If ChannelPlaying(PlayerSoundCHN)=False Then
 					temp = 0
 					If WearingGasMask>0 Or Wearing1499>0 Or WearingHazmat>0 Then temp=1
-					PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), Rand(6,14)))
+					PlayerSoundCHN = PlaySound_Strict(BreathSFX((temp), tempbreath))
 					If Sanity < (-500) Then ChannelVolume PlayerSoundCHN, Min(Abs(Sanity+500)/100,1.0)*SFXVolume Else ChannelVolume PlayerSoundCHN, Min((70.0-Stamina)/70.0,1.0)*SFXVolume
 				EndIf
 			EndIf
