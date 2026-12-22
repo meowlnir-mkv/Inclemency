@@ -2861,6 +2861,15 @@ Function UpdateEvents()
 					EndIf
 				EndIf
 				;[End Block]
+			Case "room2offices_lcz_b"
+				;[Block]
+				;If PlayerRoom = e\room
+				If e\room\dist < 15
+					LoadEventSound(e,"SFX\General\Event\RoofCollapse.ogg")
+					e\SoundCHN = PlaySound2(e\Sound, Camera, e\room\Objects[0], 100, 1.0)
+					RemoveEvent(e)
+				EndIf
+				;[End Block]
 			Case "room2tesla"
 				;[Block]
 				temp = True

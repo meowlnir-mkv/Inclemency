@@ -1347,11 +1347,15 @@ Function UpdateNPCs()
 							;		ChannelVolume(n\SoundChn2, Min(Max(8.0-dist,0.6),1.0)*SFXVolume#)
 							;	EndIf
 							;EndIf
-							If n\SoundChn2 = 0
-								n\SoundChn2 = StreamSound_Strict("SFX\Music\096Chase.ogg",0)
-								n\SoundChn2_IsStream = True
-							Else
-								SetStreamVolume_Strict(n\SoundChn2,Min(Max(8.0-dist,0.6),1.0)*SFXVolume#)
+							;If n\SoundChn2 = 0
+							;	n\SoundChn2 = StreamSound_Strict("SFX\Music\096Chase.ogg",0)
+							;	n\SoundChn2_IsStream = True
+							;Else
+							;	SetStreamVolume_Strict(n\SoundChn2,Min(Max(8.0-dist,0.6),1.0)*SFXVolume#)
+							;EndIf
+							If KillTimer >= 0 Then
+								Scared = True
+								ScareMusic = 35
 							EndIf
 						EndIf
 						

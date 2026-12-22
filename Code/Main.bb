@@ -422,7 +422,7 @@ Global Mesh_MagX#, Mesh_MagY#, Mesh_MagZ#
 
 ;player stats -------------------------------------------------------------------------------------------------------
 Global KillTimer#, KillAnim%, FallTimer#, DeathTimer#
-Global Sanity#, ForceMove#, ForceAngle#
+Global PrevSanity#, Sanity#, ForceMove#, ForceAngle#
 Global RestoreSanity%, DrainSanity%
 Global SanityDrainRate#
 Global Scared%
@@ -2024,6 +2024,7 @@ Music(31) = "..\Music\Panic\939"
 Music(32) = "..\Music\Scared\106"
 Music(33) = "Dead"
 Music(34) = "InsanityStage2"
+Music(35) = "096Chase"
 
 Global MusicVolume# = GetOptionFloat("audio", "music volume")
 ;Global MusicCHN% = StreamSound_Strict("SFX\Music\"+Music(2)+".ogg", MusicVolume, CurrMusicStream)
@@ -2033,6 +2034,9 @@ Global CurrMusicStream, MusicCHN, PausedCHN
 
 Global CurrMusicVolume# = 1.0, NowPlaying%=26, ShouldPlay%=11
 Global CurrMusic% = 1
+
+Dim LoadingSFX(6)
+Global LoadingCHN
 
 DrawLoading(10, True, False)
 
@@ -2100,23 +2104,28 @@ Dim InvMoveWalSFX%(10)
 Dim InvUseSFX%(10)
 
 Global AmbientSFXCHN%, CurrAmbientSFX%
-Dim AmbientSFXAmount(7)
+Dim AmbientSFXAmount(9)
 ;0 = light containment, 1 = heavy containment, 2 = entrance
-AmbientSFXAmount(0)=8 : AmbientSFXAmount(1)=11 : AmbientSFXAmount(2)=12
+AmbientSFXAmount(0)=12 : AmbientSFXAmount(1)=17 : AmbientSFXAmount(2)=12
 ;3 = general, 4 = pre-breach
-AmbientSFXAmount(3)=15 : AmbientSFXAmount(4)=5
+AmbientSFXAmount(3)=38 : AmbientSFXAmount(4)=5
 ;5 = forest
 AmbientSFXAmount(5)=10
-;6 = spooky, 7 = insanity
+;6 = insanity stage 1, 7 = insanity stage 2
 AmbientSFXAmount(6)=14 : AmbientSFXAmount(7)=14
+;8 = classic
+AmbientSFXAmount(8)=15
+;9 = spooky
+AmbientSFXAmount(9)=13
 
-Dim AmbientSFX%(7, 15)
+Dim AmbientSFX%(9, 38)
 
 Dim OldManSFX%(8)
 
 Dim Scp173SFX%(3)
 
 Dim HorrorSFX%(20)
+Global HorrorCHN%
 
 DrawLoading(25, True, False)
 
@@ -2165,6 +2174,8 @@ Dim ScrapeSFX(8, 5)
 Dim Step2SFX(6)
 
 Dim InsaneLightSFX(3)
+
+Global InsanityCHN%
 
 DrawLoading(30, True, False)
 
@@ -3066,7 +3077,9 @@ Function InitEvents()
 	CreateEvent("room3pit1048", "room3pit", 1)
 	
 	;the event that causes the door to open by itself in room2offices3
-	CreateEvent("room2offices3", "room2offices3", 0, 1.0)	
+	CreateEvent("room2offices3", "room2offices3", 0, 1.0)
+	
+	CreateEvent("room2offices_lcz_b", "room2offices_lcz_b", 0, 1)
 	
 	CreateEvent("room2servers", "room2servers", 0)	
 	
@@ -3408,8 +3421,10 @@ While IsRunning
 				
 				PositionEntity (SoundEmitter, EntityX(Camera) + Rnd(-1.0, 1.0), 0.0, EntityZ(Camera) + Rnd(-1.0, 1.0))
 				
-				If Rand(3)=1 Then PlayerZone = 3
+				If Rand(2)=1 Then PlayerZone = 3
+				If Rand(5)=1 Then PlayerZone = 8
 				If PlayerZone = 7 And Rand(2)=1 Then PlayerZone = 6
+				If Rand(10)=1 Then PlayerZone = 9
 				
 				If PlayerRoom\RoomTemplate\Name = "173" Then 
 					PlayerZone = 4
@@ -3445,6 +3460,10 @@ While IsRunning
 						If AmbientSFX(PlayerZone,CurrAmbientSFX)=0 Then AmbientSFX(PlayerZone,CurrAmbientSFX)=LoadSound_Strict("SFX\Player\Insanity\Ambient\Stage1\Ambient"+(CurrAmbientSFX+1)+".ogg")
 					Case 7
 						If AmbientSFX(PlayerZone,CurrAmbientSFX)=0 Then AmbientSFX(PlayerZone,CurrAmbientSFX)=LoadSound_Strict("SFX\Player\Insanity\Ambient\Stage2\Ambient"+(CurrAmbientSFX+1)+".ogg")
+					Case 8
+						If AmbientSFX(PlayerZone,CurrAmbientSFX)=0 Then AmbientSFX(PlayerZone,CurrAmbientSFX)=LoadSound_Strict("SFX\Ambient\Classic\Ambient"+(CurrAmbientSFX+1)+".ogg")
+					Case 9
+						If AmbientSFX(PlayerZone,CurrAmbientSFX)=0 Then AmbientSFX(PlayerZone,CurrAmbientSFX)=LoadSound_Strict("SFX\Ambient\Spooky\Ambient"+(CurrAmbientSFX+1)+".ogg")
 				End Select
 				
 				AmbientSFXCHN = PlaySound2(AmbientSFX(PlayerZone,CurrAmbientSFX), Camera, SoundEmitter)
@@ -3626,6 +3645,7 @@ While IsRunning
 				EndIf
 				;darkA = Max(darkA, Min(Abs(KillTimer / 400.0), 1.0))
 				If KillTimer <= -20 Then
+					MsgTimer = 0
 					HideEntity(DeadOverlay)
 					BlinkTimer = -14
 					
@@ -4209,25 +4229,26 @@ Function SightScare(shouldsound% = True, affectsanity% = True)
 				sightmult# = 1.2
 		End Select
 		
-		Sanity = Max((Sanity-(Rand(25,50)*Abs(Sanity)/500)) * sightmult#, -1000)
+		Sanity = Max(Sanity-(Rand(25,100)*sightmult#), -1000)
 	EndIf
 	
 	CurrCameraZoom = 20.0
 	
-	If shouldsound% Then
-		ChannelVolume PlayerSoundCHN, SFXVolume
-		PlayerSoundCHN = PlaySound_Strict(FearSFX(0,Rand(0,4)))
+	ChannelVolume PlayerSoundCHN, SFXVolume
+	PlayerSoundCHN = PlaySound_Strict(FearSFX(0,Rand(0,4)))
+	
+	If shouldsound% and ChannelPlaying(HorrorCHN)=False Then
 		Select Rand(5)
 			Case 1
-				PlaySound_Strict(HorrorSFX(0))
+				HorrorCHN = PlaySound_Strict(HorrorSFX(0))
 			Case 2
-				PlaySound_Strict(HorrorSFX(Rand(3, 6)))
+				HorrorCHN = PlaySound_Strict(HorrorSFX(Rand(3, 6)))
 			Case 3
-				PlaySound_Strict(HorrorSFX(8))
+				HorrorCHN = PlaySound_Strict(HorrorSFX(8))
 			Case 4
-				PlaySound_Strict(HorrorSFX(10))
+				HorrorCHN = PlaySound_Strict(HorrorSFX(10))
 			Case 5
-				PlaySound_Strict(HorrorSFX(Rand(16, 20)))
+				HorrorCHN = PlaySound_Strict(HorrorSFX(Rand(16, 20)))
 		End Select
 	EndIf
 End Function
@@ -4245,7 +4266,7 @@ Function Jumpscare(affectsanity% = True)
 				jumpmult# = 1.2
 		End Select
 		
-		Sanity = Max((Sanity-(Rand(100,200)*Abs(Sanity)/500)) * jumpmult#, -1000)
+		Sanity = Max(Sanity-(Rand(100,200)*jumpmult#), -1000)
 	EndIf
 	
 	CurrCameraZoom = 40.0
@@ -4254,13 +4275,13 @@ Function Jumpscare(affectsanity% = True)
 	ChannelVolume PlayerSoundCHN, SFXVolume
 	PlayerSoundCHN = PlaySound_Strict(FearSFX(1,Rand(0,4)))
 	
-	Select Rand(3)
+	If ChannelPlaying(HorrorCHN)=False Then Select Rand(3)
 		Case 1
-			PlaySound_Strict(HorrorSFX(Rand(1, 2)))
+			HorrorCHN = PlaySound_Strict(HorrorSFX(Rand(1, 2)))
 		Case 2
-			PlaySound_Strict(HorrorSFX(9))
+			HorrorCHN = PlaySound_Strict(HorrorSFX(9))
 		Case 3
-			PlaySound_Strict(HorrorSFX(14))
+			HorrorCHN = PlaySound_Strict(HorrorSFX(14))
 	End Select
 End Function
 
@@ -4278,6 +4299,8 @@ Function UpdateSanity()
 	
 	Local tempsan%
 	
+	PrevSanity = Sanity
+	
 	If Active5131 = True Then DrainSanity = True
 	
 	If DrainSanity = True Then
@@ -4293,10 +4316,10 @@ Function UpdateSanity()
 	;EndIf
 	
 	If Sanity < 0 Then
-		If RestoreSanity and Scared = True Then
-			Sanity = Min(Sanity + FPSfactor / 32, 0.0)
-		ElseIf RestoreSanity Then
+		If Crouch And CurrSpeed = 0 And Scared = True Then
 			Sanity = Min(Sanity + FPSfactor / 16, 0.0)
+		ElseIf Crouch And CurrSpeed = 0 Then
+			Sanity = Min(Sanity + FPSfactor / 8, 0.0)
 		EndIf
 		BlurTimer# = Abs(Sanity/2)
 		Stamina = Min(Stamina, 100 - (Abs(Sanity) / 20))
@@ -4304,21 +4327,25 @@ Function UpdateSanity()
 		If Sanity < (-250) Then
 			CameraShake = (Abs(Sanity+250))/500
 			
-			If Rand((1000000/Abs(Sanity))/FPSfactor) = 1 Then
+			If Rand((1000000/Abs(Sanity))/FPSfactor) = 1 and KillTimer >= 0Then
 				LightBlink = (Rand(3,5))
 				PlaySound_Strict(InsaneLightSFX(Rand(0,2)))
 			EndIf
 			
-			If KillTimer >= 0 and Sanity > (-750) Then 
+			If KillTimer >= 0 Then 
 				HeartBeatVolume = Min(Abs((Sanity+250)/2)/500.0,1.0)
 				HeartBeatRate = Max(70 + Abs((Sanity+250)/2)/6.0,HeartBeatRate)
 			EndIf
 			
+			If PrevSanity > (-500) and Sanity < (-500) Then
+				If ChannelPlaying(InsanityCHN)=False Then InsanityCHN = PlaySound_Strict LoadTempSound("SFX\Player\Insanity\InsStage1.ogg")
+			EndIf
+			
 			If Sanity < (-500) Then
-				If RestoreSanity and Scared = True Then
-					Sanity = Min(Sanity + FPSfactor / 64, 0.0)
-				ElseIf RestoreSanity Then
+				If Crouch And CurrSpeed = 0 And Scared = True Then
 					Sanity = Min(Sanity + FPSfactor / 32, 0.0)
+				ElseIf Crouch And CurrSpeed = 0 Then
+					Sanity = Min(Sanity + FPSfactor / 16, 0.0)
 				EndIf
 				If Scared = False Then ShouldPlay = 27
 				AmbChance = 375
@@ -4329,7 +4356,7 @@ Function UpdateSanity()
 					MsgTimer = 70*4
 				EndIf
 				
-				If Faked106% <> True Then
+				If Faked106% <> True and KillTimer >= 0 Then
 					If Rand(20000)=1 And (Not PlayerRoom\RoomTemplate\DisableDecals) Then
 						FakeOutAchv(Achv106)
 						de.Decals = CreateDecal(0, EntityX(Collider), 0.01, EntityZ(Collider), 90, Rand(360), 0)
@@ -4337,6 +4364,10 @@ Function UpdateSanity()
 						Faked106% = True
 						PlaySound_Strict LoadTempSound("SFX\Player\Insanity\106FakeOut.ogg")
 					EndIf
+				EndIf
+				
+				If PrevSanity > (-750) and Sanity < (-750) Then
+					If ChannelPlaying(InsanityCHN)=False Then InsanityCHN = PlaySound_Strict LoadTempSound("SFX\Player\Insanity\InsStage2.ogg")
 				EndIf
 				
 				If Sanity < (-750) Then
@@ -4353,8 +4384,8 @@ Function UpdateSanity()
 					PlayerZone = 7
 					SanityDrainRate# = 32
 					DrainSanity = True
-					If Rand(10000)=1 Then SightScare(True,False)
-					If Rand(5000000)=1 Then Jumpscare(False)
+					If Rand(10000)=1 and KillTimer >= 0 Then SightScare(True,False)
+					If Rand(5000000)=1 and KillTimer >= 0 Then Jumpscare(False)
 					
 					If Rand(10000)=1 and KillTimer >= 0 Then
 						Msg = I_Loc\Insanity_Extreme[Rand(1,15)]
@@ -4373,11 +4404,13 @@ Function UpdateSanity()
 						BlurTimer# = BlurTimer + selfharm*5
 					EndIf
 					
-					If Rand(5000000/Max((Abs(Sanity) - 100)/900, 1))=1  and KillTimer >= 0 Then
-						Msg = I_Loc\Insanity_Suicide
-						MsgTimer = 70*6
+					If ((Rand(5000000/Max((Abs(Sanity) - 100)/900, 1))=1) Or (Bloodloss > 100 and Bloodloss < 99)) and KillTimer >= 0 Then
+						api_MessageBox(api_GetActiveWindow(), "you dont have to do this" + Chr(10) + "it will only make it worse", "i love you", 0)
+						;Msg = I_Loc\Insanity_Suicide
+						;MsgTimer = 70*6
 						DeathMSG = I_Loc\DeathMessage_InsSuic
 						PlaySound_Strict NeckSnapSFX(Rand(2))
+						TurnEntity(Camera, 0, Rand(100,80), 0)
 						Kill()
 					EndIf
 					
@@ -5673,6 +5706,7 @@ Function DrawGUI()
 		If MenuOpen Then PlaySound_Strict LoadTempSound("SFX\Menu\PauseClose.ogg") Else PlaySound_Strict LoadTempSound("SFX\Menu\Pause.ogg")
 		MenuOpen = (Not MenuOpen)
 		UpdateMenuState()
+		UpdatePausedMusic()
 		
 		AchievementsMenu = 0
 		OptionsMenu = 0

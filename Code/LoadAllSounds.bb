@@ -300,6 +300,10 @@ For i = 0 to 5
 	PainSFX(1, i) = LoadSound_Strict("SFX\Player\Pain\PainBig"+(i+1)+".ogg")
 Next
 
+For i = 0 to 6
+	LoadingSFX(i) = LoadSound_Strict("SFX\Menu\Loading\Loading"+(i+1)+".ogg")
+Next
+
 End Function
 
 

@@ -100,7 +100,7 @@ Function UpdateMainMenu()
 		PlaySound_Strict LoadTempSound("SFX\Menu\Radio\Comm" + (Rand(1,26)) +".ogg") 
 	EndIf
 	If Rand(750/FPSfactor) = 1 Then
-		PlaySound_Strict LoadTempSound("SFX\Ambient\Ambient" + (Rand(1,15)) + ".ogg")
+		PlaySound_Strict LoadTempSound("SFX\Ambient\Ambient" + (Rand(1,38)) + ".ogg")
 	EndIf
 	
 	If (MilliSecs() Mod MenuBlinkTimer(0)) >= Rand(MenuBlinkDuration(0)) Then
@@ -1581,8 +1581,12 @@ Function DrawLoading(percent%, shortloading=False, togame=True)
 	
 	Local x%, y%
 	
+	ShouldPlay = 66
+	If percent = 0 Then UpdateMusic()
+	
 	If togame = True Then
 		If percent = 0 Then
+			PlaySound_Strict(LoadingSFX(Rand(0,6)))
 			LoadingScreenStartTime = MilliSecs()
 			
 			Local temp = Rand(1,LoadingScreenAmount)
