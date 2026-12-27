@@ -2169,7 +2169,6 @@ Dim StepSFX%(8, 2, 12) ;(material, walk/run, id)
 Dim CrouchSFX(3)
 Dim FoleySFX(10)
 Dim GearSFX(20)
-Dim ScrapeSFX(8, 5)
 
 Dim Step2SFX(6)
 
@@ -4913,7 +4912,6 @@ Function MovePlayer()
 			temp# = (Shake Mod 360)
 			Local stepchn%
 			Local foleychn%
-			Local scrapechn%
 			Local gearchn%
 			Local crouchchn%
 			
@@ -4925,13 +4923,11 @@ Function MovePlayer()
 					If Sprint = 1.0 Then
 						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(temp, 0, Rand(0, 11)))
-						If Rand(1,5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(temp, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					Else
 						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(temp, 1, Rand(0, 11)))
 						foleychn% = PlaySound_Strict(FoleySFX(Rand(0, 9)))
-						If Rand(5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(temp, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					End If
 				ElseIf CurrStepSFX=1
@@ -4942,18 +4938,15 @@ Function MovePlayer()
 					If Sprint = 1.0 Then
 						PlayerSoundVolume = Max(2.5-(Crouch*0.6),PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(0, 0, Rand(0, 11)))
-						If Rand(5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(0, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					Else
 						PlayerSoundVolume = Max(4.0,PlayerSoundVolume)
 						stepchn% = PlaySound_Strict(StepSFX(0, 1, Rand(0, 11)))
 						foleychn% = PlaySound_Strict(FoleySFX(Rand(0, 9)))
-						If Rand(1,5)=5 Then scrapechn% = PlaySound_Strict(ScrapeSFX(0, Rand(0, 4)))
 						If WearingVest>0 Then gearchn% = PlaySound_Strict(GearSFX(Rand(0, 19)))
 					End If
 				EndIf
 				If stepchn <> 0 Then ChannelVolume stepchn, (1.0-(Crouch*0.6))*SFXVolume#
-				If scrapechn <> 0 Then ChannelVolume scrapechn, (1.0-(Crouch*0.6))*SFXVolume#
 				If gearchn <> 0 Then ChannelVolume gearchn, (1.0-(Crouch*0.6))*SFXVolume#
 			EndIf	
 		EndIf

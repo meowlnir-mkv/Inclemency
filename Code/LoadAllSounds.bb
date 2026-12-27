@@ -274,14 +274,6 @@ For i = 0 To 19
 	GearSFX(i) = LoadSound_Strict("SFX\Player\Foley\Footstep\Vest\Foley" + (i + 1) + ".ogg")
 Next
 
-For i = 0 To 4
-	ScrapeSFX(0, i) = LoadSound_Strict("SFX\Player\Footsteps\Concrete\Scrape" + (i + 1) + ".ogg")
-	ScrapeSFX(1, i) = LoadSound_Strict("SFX\Player\Footsteps\Metal\Scrape" + (i + 1) + ".ogg")
-	ScrapeSFX(5, i) = LoadSound_Strict("SFX\Player\Footsteps\Tile\Scrape" + (i + 1) + ".ogg")
-	ScrapeSFX(6, i) = LoadSound_Strict("SFX\Player\Footsteps\Metal\Thin\Scrape" + (i + 1) + ".ogg")
-	ScrapeSFX(7, i) = LoadSound_Strict("SFX\Player\Footsteps\Metal\Thick\Scrape" + (i + 1) + ".ogg")
-Next
-
 For i = 0 To 2
 	InsaneLightSFX(i) = LoadSound_Strict("SFX\Player\Insanity\InsaneLight"+(i+1)+".ogg")
 Next
